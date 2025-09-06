@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Ghost Detection Protocol v1.0</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- 👻 Favicon (SVG Data URI) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg width='32' height='32' viewBox='0 0 32 32' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cellipse cx='16' cy='16' rx='14' ry='14' fill='%23fff' stroke='%2300ffea' stroke-width='2'/%3E%3Cellipse cx='11' cy='15' rx='2' ry='3' fill='%2300ffea'/%3E%3Cellipse cx='21' cy='15' rx='2' ry='3' fill='%2300ffea'/%3E%3Cpath d='M10 22 Q16 28 22 22' stroke='%2300ffea' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #181a20;
+      --fg: #e0e0e0;
+      --neon-green: #00ffea;
+      --neon-purple: #a259ff;
+      --neon-blue: #00b3ff;
+      --font: 'Fira Mono', 'Consolas', 'Menlo', 'monospace';
+    }
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--font);
+      min-height: 100vh;
+      box-sizing: border-box;
+    }
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      min-height: 100vh;
+      padding: 0 1rem 2rem 1rem;
+    }
+    .container {
+      max-width: 480px;
+      width: 100%;
+      margin-top: 3rem;
+      background: rgba(24,26,32,0.98);
+      border-radius: 1.5rem;
+      box-shadow: 0 0 32px 0 var(--neon-blue), 0 0 2px 0 #000;
+      padding: 2.5rem 1.5rem 2rem 1.5rem;
+      border: 2px solid var(--neon-purple);
+      position: relative;
+      z-index: 1;
+    }
+    .header {
+      font-size: 2rem;
+      font-weight: bold;
+      color: var(--neon-green);
+      text-align: center;
+      letter-spacing: 1px;
+      margin-bottom: 0.5rem;
+      text-shadow: 0 0 8px var(--neon-green);
+      user-select: none;
+    }
+    .subheader {
+      font-size: 1.1rem;
+      color: var(--neon-purple);
+      text-align: center;
+      margin-bottom: 1.5rem;
+      font-weight: 500;
+      user-select: none;
+    }
+    .body-text {
+      font-size: 1rem;
+      color: var(--fg);
+      text-align: center;
+      margin-bottom: 2rem;
+      line-height: 1.7;
+      user-select: none;
+    }
+    .proceed-btn {
+      display: block;
+      margin: 0 auto 2.5rem auto;
+      padding: 1rem 2.2rem;
+      font-size: 1.1rem;
+      font-family: var(--font);
+      color: var(--bg);
+      background: linear-gradient(90deg, var(--neon-green), var(--neon-purple), var(--neon-blue));
+      border: none;
+      border-radius: 2rem;
+      box-shadow: 0 0 16px 2px var(--neon-green), 0 0 2px 0 #000;
+      cursor: pointer;
+      font-weight: bold;
+      letter-spacing: 1px;
+      transition: box-shadow 0.2s, transform 0.2s;
+      outline: none;
+      position: relative;
+      z-index: 2;
+    }
+    .proceed-btn:hover, .proceed-btn:focus {
+      box-shadow: 0 0 32px 6px var(--neon-purple), 0 0 2px 0 #000;
+      transform: scale(1.04);
+      background: linear-gradient(90deg, var(--neon-blue), var(--neon-green), var(--neon-purple));
+    }
+    .logs-section {
+      margin: 2.5rem 0 1.5rem 0;
+      width: 100%;
+      background: #11131a;
+      border-radius: 1rem;
+      border: 1.5px solid var(--neon-blue);
+      box-shadow: 0 0 12px 0 var(--neon-blue);
+      padding: 1.2rem 1rem 1.5rem 1rem;
+      font-size: 1.02rem;
+      min-height: 110px;
+      font-family: var(--font);
+      color: #b6faff;
+      position: relative;
+      overflow: hidden;
+    }
+    .logs-section .log-line {
+      white-space: pre;
+      line-height: 1.6;
+      font-size: 1.02rem;
+      opacity: 0.92;
+      letter-spacing: 0.5px;
+    }
+    .countdown {
+      margin: 0.5rem auto 0 auto;
+      text-align: center;
+      font-size: 1.1rem;
+      color: var(--neon-green);
+      font-family: var(--font);
+      text-shadow: 0 0 6px var(--neon-green);
+      letter-spacing: 1px;
+      font-weight: 600;
+      user-select: none;
+    }
+    .fun-fact {
+      margin: 1.2rem 0 0.5rem 0;
+      text-align: center;
+      font-size: 0.98rem;
+      color: var(--neon-purple);
+      font-family: var(--font);
+      opacity: 0.85;
+      user-select: none;
+      letter-spacing: 0.2px;
+    }
+    @media (max-width: 600px) {
+      .container {
+        max-width: 98vw;
+        padding: 1.2rem 0.3rem 1.5rem 0.3rem;
+      }
+      .header { font-size: 1.3rem; }
+      .subheader { font-size: 1rem; }
+      .body-text { font-size: 0.98rem; }
+      .logs-section { font-size: 0.97rem; }
+      .proceed-btn { font-size: 1rem; padding: 0.8rem 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">📡 Ghost Detection Protocol v1.0 Activated</div>
+    <div class="subheader">
+      You’ve been automatically flagged as a potential ghoster by my proprietary Hinge–Life API™
+    </div>
+    <div class="body-text">
+      In the spirit of advancing human–social interaction research (and maybe just a little personal curiosity 👀),<br>
+      you are kindly requested to fill out this <b>short feedback form</b>.<br><br>
+      Your input will help improve future anti-ghosting algorithms, reduce false positives,<br>
+      and possibly prevent tragic cases of left-on-seen syndrome.<br><br>
+      <b>⚠️ Failure to comply will result in absolutely nothing.</b> (I’m not that scary. But your Hinge profile might get a little colder.)
+    </div>
+    <a class="proceed-btn" href="https://docs.google.com/forms/d/e/1FAIpQLSdBYf7cXLjouBAC3SgkFh6XHK3afqvFGF1YeoemxCi9biO6fg/viewform?usp=header" target="_blank" rel="noopener">
+      👉 Proceed to Ghost Feedback Survey
+    </a>
+    <div class="logs-section" id="logs">
+      <!-- Fake logs will be typed here -->
+    </div>
+    <div class="countdown" id="countdown">
+      Time left to complete survey: 1h 36m
+    </div>
+    <div class="fun-fact" id="fun-fact">
+      <!-- Fun fact will appear here -->
+    </div>
+  </div>
+  <script>
+    // Typing effect for fake logs
+    const logs = [
+      '[INFO] Checking last 36 hours of message activity...',
+      '[INFO] Ghosting likelihood: 97.2%',
+      '[ALERT] Initiating Ghost Feedback Protocol...'
+    ];
+    const logsContainer = document.getElementById('logs');
+    let logIndex = 0, charIndex = 0;
+    function typeLog() {
+      if (logIndex < logs.length) {
+        let line = logs[logIndex];
+        let current = logsContainer.querySelectorAll('.log-line')[logIndex];
+        if (!current) {
+          current = document.createElement('div');
+          current.className = 'log-line';
+          logsContainer.appendChild(current);
+        }
+        current.textContent = line.slice(0, charIndex + 1);
+        charIndex++;
+        if (charIndex < line.length) {
+          setTimeout(typeLog, 28 + Math.random() * 30);
+        } else {
+          charIndex = 0;
+          logIndex++;
+          setTimeout(typeLog, 400);
+        }
+      }
+    }
+    // Start typing logs after DOM loads
+    window.addEventListener('DOMContentLoaded', typeLog);
+
+    // Fake countdown timer (static, just for fun)
+    function startCountdown() {
+      let hours = 1, mins = 36;
+      const el = document.getElementById('countdown');
+      function update() {
+        el.textContent = `Time left to complete survey: ${hours}h ${mins}m`;
+      }
+      update();
+      // Optionally animate countdown (not required, but fun)
+      // setInterval(() => {
+      //   mins--;
+      //   if (mins < 0) { mins = 59; hours--; }
+      //   if (hours < 0) { hours = 0; mins = 0; }
+      //   update();
+      // }, 60000);
+    }
+    startCountdown();
+
+    // Fun fact generator (rotates every 10s)
+    const funFacts = [
+      "Fun fact: 73% of Hinge users have ghosted at least once. The other 27% are lying.",
+      "Did you know? Ghosts on Hinge are 42% more likely to have a dog in their profile pic.",
+      "Pro tip: If you reply with a meme, your ghosting risk drops by 17%. Science probably backs this.",
+      "Ghosts hate sunlight, garlic, and... double text messages.",
+      "Hinge's algorithm can't detect chemistry, but it can detect ghosting!"
+    ];
+    function rotateFunFact() {
+      const el = document.getElementById('fun-fact');
+      let idx = Math.floor(Math.random() * funFacts.length);
+      el.textContent = funFacts[idx];
+    }
+    window.addEventListener('DOMContentLoaded', () => {
+      rotateFunFact();
+      setInterval(rotateFunFact, 10000);
+    });
+  </script>
+</body>
+</html>
